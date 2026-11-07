@@ -5,7 +5,7 @@ configDotenv();
 
 const openAiClient = new OpenAI();
 
-const prompt = "Suggest me a few gift ideas for a Mystery Novel addict";
+const prompt = "What is the current weather condition of Telengana due to Arnab Cyclone ?";
 
 console.log("The prompt is: " + prompt);
 
