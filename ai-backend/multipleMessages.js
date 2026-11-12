@@ -1,4 +1,6 @@
 import { systemMessage, makeAIRequest } from "./utils.js";
+import marked from "marked";
+import DOMPurify from "dompurify";
 
 const userMessage = {
 	role: "user",
@@ -12,6 +14,8 @@ messages.push(systemMessage);
 messages.push(userMessage);
 
 const firstSuggestion = await makeAIRequest(messages);
+let firstSuggestionHtml = marked.parse(firstSuggestion);
+firstSuggestionHtml = DOMPurify.sanitize(firstSuggestionHtml);
 
 console.log("First response from AI is: \n");
 console.log(firstSuggestion);
@@ -30,6 +34,8 @@ messages.push({
 });
 
 const secondSuggestion = await makeAIRequest(messages);
+let secondSuggestionHtml = marked.parse(secondSuggestion);
+secondSuggestionHtml = DOMPurify.sanitize(secondSuggestionHtml);
 
 console.log("\n\nSecond response from AI is: \n");
 console.log(secondSuggestion);
