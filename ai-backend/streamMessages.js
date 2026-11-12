@@ -23,6 +23,8 @@ const streams = await openai.chat.completions.create({
 });
 
 for await (const event of streams) {
-	const deltaMessages = event.choices[0].delta.content;
-	console.log(deltaMessages);
+	const content = event.choices[0].delta.content;
+	if (content) {
+		process.stdout.write(content);
+	}
 }
