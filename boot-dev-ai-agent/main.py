@@ -1,12 +1,11 @@
 import os
-import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam, ChatCompletionToolUnionParam
 from typing import cast
 import argparse
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 load_dotenv()
 
@@ -38,7 +37,7 @@ messages: list[ChatCompletionMessageParam] = [
 ]
 
 
-def makeAiCall(content):
+def makeAiCall(content, verbose=False):
     messages.append({
                     "role": "user",
                     "content": content
@@ -57,8 +56,12 @@ def makeAiCall(content):
         function = getattr(tool_call, "function", None)
         if function is None:
             continue
-        function_args = json.loads(function.arguments or "{}")
-        print(f"Calling function: {function.name}({function_args})")
+        result_message = call_function(tool_call, verbose)
+        if not result_message["content"]:
+            raise RuntimeError(
+                f"Function {function.name} returned no content - please check the function implementation.")
+        if verbose:
+            print(f"-> {result_message['content']}")
     response_content = message.content
     return (completion_tokens, prompt_tokens, response_content)
 
@@ -66,7 +69,8 @@ def makeAiCall(content):
 def main():
     print("Hello from boot-dev-ai-agent!", end="\n\n")
     content = args.user_prompt
-    completion_tokens, prompt_tokens, response_content = makeAiCall(content)
+    completion_tokens, prompt_tokens, response_content = makeAiCall(
+        content, args.verbose)
     if args.verbose:
         print("User prompt:", content, end="\n")
         print("Prompt tokens:", prompt_tokens, end="\n")
