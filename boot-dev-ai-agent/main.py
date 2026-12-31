@@ -11,14 +11,18 @@ from config import MAX_ITERATIONS
 
 load_dotenv()
 
-openai_api_key = os.getenv("OPENROUTER_API_KEY")
-openai_model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+ai_api_key = os.getenv("AI_API_KEY")
+ai_model = os.getenv("AI_MODEL", "gpt-4.1-mini")
+base_url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1")
 
-if openai_api_key is None:
+if ai_api_key is None:
     raise RuntimeError(
-        "OPENROUTER_API_KEY is not set in the environment variables.")
+        "AI_API_KEY is not set in the environment variables.")
 
-client = OpenAI(api_key=openai_api_key)
+client = OpenAI(
+    api_key=ai_api_key,
+    base_url=base_url
+)
 
 
 parser = argparse.ArgumentParser(description="Chatbot")
@@ -34,6 +38,7 @@ messages: list[ChatCompletionMessageParam] = [
     }
 ]
 
+
 def makeAiCall(content, verbose=False):
     messages.append({
                     "role": "user",
@@ -43,7 +48,7 @@ def makeAiCall(content, verbose=False):
     prompt_tokens = 0
     for _ in range(MAX_ITERATIONS):
         response = client.chat.completions.create(
-            model=openai_model,
+            model=ai_model,
             messages=messages,
             tools=available_functions,
         )
